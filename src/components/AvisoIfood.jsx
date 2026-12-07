@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 // Liga/desliga o aviso "update required for iFood". false = nao mostra.
-export const AVISO_IFOOD_ATIVO = true;
+export const AVISO_IFOOD_ATIVO = false;
 
 // Aparece uma vez por sessao do navegador (fechou o navegador, aparece de novo).
 const CHAVE = 'topracoes_aviso_ifood_v1';

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 // Liga/desliga o popup de "atualizacao concluida". false = nao mostra.
-export const AVISO_CONCLUIDO_ATIVO = true;
+export const AVISO_CONCLUIDO_ATIVO = false;
 
 // Muda esta versao quando quiser que o popup apareca de novo para todos.
 const CHAVE = 'topracoes_att_concluida_v1';
