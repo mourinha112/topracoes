@@ -507,7 +507,8 @@ app.post('/api/cashier/open', async (req, res) => {
       .from('cash_sessions')
       .select('id')
       .eq('status', 'aberto')
-      .single();
+      .limit(1)
+      .maybeSingle();
     
     if (existing) {
       return res.status(400).json({ error: 'Já existe uma sessão aberta' });

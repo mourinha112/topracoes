@@ -899,7 +899,8 @@ export default async function handler(req, res) {
         .from('cash_sessions')
         .select('id')
         .eq('status', 'aberto')
-        .single();
+        .limit(1)
+        .maybeSingle();
       
       if (existing) {
         return res.status(400).json({ error: 'Já existe uma sessão aberta' });
@@ -933,8 +934,11 @@ export default async function handler(req, res) {
           .from('cash_sessions')
           .select('*')
           .eq('status', 'aberto')
-          .single();
-        if (findErr || !openSession) {
+          .order('opened_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (findErr) throw findErr;
+        if (!openSession) {
           return res.status(400).json({ error: 'Nenhuma sessão de caixa aberta' });
         }
         const sessionId = bodyId || openSession.id;
@@ -965,6 +969,11 @@ export default async function handler(req, res) {
           .select()
           .single();
         if (error) throw error;
+        // Sessoes duplicadas que ficaram abertas (clique duplo em "Abrir") sao fechadas junto
+        await supabase
+          .from('cash_sessions')
+          .update({ status: 'fechado', saldo_final: 0, observacao_fechamento: 'Sessão duplicada fechada automaticamente', closed_at: new Date().toISOString() })
+          .eq('status', 'aberto');
         return res.json(data);
       } catch (err) {
         console.error('Cashier close error:', err);
@@ -1067,8 +1076,11 @@ export default async function handler(req, res) {
           .from('cash_sessions')
           .select('id')
           .eq('status', 'aberto')
-          .single();
-        if (findErr || !openSession) {
+          .order('opened_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (findErr) throw findErr;
+        if (!openSession) {
           return res.status(400).json({ error: 'Nenhuma sessão de caixa aberta' });
         }
         const tipo = url === '/api/cashier/supply' ? 'suprimento' : 'sangria';

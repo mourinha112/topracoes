@@ -18,6 +18,7 @@ export default function Cashier() {
 
   // Modais
   const [showOpen, setShowOpen] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [showClose, setShowClose] = useState(false);
   const [showSupply, setShowSupply] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
@@ -66,6 +67,8 @@ export default function Cashier() {
 
   async function handleOpen(e) {
     e.preventDefault();
+    if (opening) return;
+    setOpening(true);
     try {
       await api.post(`/cashier/open`, { saldo_inicial: parseFloat(openAmount) || 0 });
       setShowOpen(false);
@@ -74,6 +77,8 @@ export default function Cashier() {
       await loadCashier();
     } catch (err) {
       toast.error(err.response?.data?.error || err.message);
+    } finally {
+      setOpening(false);
     }
   }
 
@@ -433,7 +438,7 @@ export default function Cashier() {
               </div>
               <div className="form-actions">
                 <button type="button" className="btn btn-secondary" onClick={() => setShowOpen(false)}>Cancelar</button>
-                <button type="submit" className="btn btn-primary">Abrir Caixa</button>
+                <button type="submit" className="btn btn-primary" disabled={opening}>{opening ? "Abrindo..." : "Abrir Caixa"}</button>
               </div>
             </form>
           </div>
